@@ -1,17 +1,8 @@
 {
     "id": "gravity",
     "title": "Relativistic 2-Body Gravity",
-    "description": "A 2-body gravitational system with relativistic adjustments and time-delayed (retarded) interactions. Gravity propagates at finite speed c, breaking Newton's third law and producing orbital precession, frame-dragging analogues, and chaotic orbits.",
-    "tags": [
-        "physics",
-        "gravity",
-        "relativity",
-        "orbits",
-        "n-body",
-        "simulation",
-        "chaos"
-    ],
-    "category": "labs",
+    "pitch": "A 2-body gravitational system with relativistic adjustments and time-delayed (retarded) interactions. Gravity propagates at finite speed c, breaking Newton's third law and producing orbital precession, frame-dragging analogues, and chaotic orbits.",
+    "category": "lab",
     "href": "index.html",
     "readme": "README.md",
     "video": "/videos/Relativistic_Gravity.mp4",
