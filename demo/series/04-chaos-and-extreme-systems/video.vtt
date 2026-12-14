@@ -1,26 +1,26 @@
 WEBVTT
 
 1
-00:00:02.747 --> 00:00:11.387
+00:00:02.638 --> 00:00:11.278
 When masses are asymmetric or closely bound, small parameter tweaks produce dramatic dynamics. Let's start with Chaotic Fly-by.
 
 2
-00:00:11.865 --> 00:00:20.665
+00:00:11.732 --> 00:00:20.532
 Two unequal bodies dive toward each other under delayed gravity, whipping through a close encounter and scattering along unpredictable arcs.
 
 3
-00:00:21.773 --> 00:00:30.413
+00:00:21.287 --> 00:00:29.927
 Next, Pulsar Binary models two heavy neutron-star-like masses on an eccentric relativistic orbit with strong mutual precession.
 
 4
-00:00:31.305 --> 00:00:40.745
+00:00:30.569 --> 00:00:40.009
 Collapsing BH Pair pushes the simulator even harder—two compact 400-mass bodies locked in a tight, high-speed relativistic dance.
 
 5
-00:00:41.907 --> 00:00:51.267
+00:00:40.860 --> 00:00:50.220
 Every parameter stays live while running. Increasing Mass 1 and gravitational coupling G immediately tightens the well and reshapes the trajectory.
 
 6
-00:00:54.110 --> 00:01:04.990
+00:00:52.152 --> 00:01:03.032
 From gentle binaries to extreme compact pairs, the same equations reveal rich emergent behavior. Finally, let's master camera framing and custom launches.
 
