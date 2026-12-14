@@ -1,0 +1,28 @@
+1
+00:00:03,739 --> 00:00:12,859
+Because delayed gravity allows the whole system to drift, the Viewport controls let you frame any reference point cleanly. Let's load Eccentric Comet.
+
+2
+00:00:13,317 --> 00:00:20,437
+Switch Follow from auto-fit to Body B to ride along with the fast-moving comet as it whips around the heavy primary.
+
+3
+00:00:21,265 --> 00:00:29,905
+Choosing Center of mass centers the barycenter, while locking Scale stops automatic zoom changes so you can compare orbital size directly.
+
+4
+00:00:30,791 --> 00:00:36,311
+Reset View restores auto-fit framing and clears all camera locks in a single click.
+
+5
+00:00:36,804 --> 00:00:46,564
+You can also craft custom orbits by hand. Load Stable Binary, grab the left body on the canvas, and drag to aim a brand-new initial velocity vector.
+
+6
+00:00:47,660 --> 00:00:54,540
+Press Play to release your custom launch and watch the perturbed two-body ellipse evolve from the exact state you drew.
+
+7
+00:00:57,993 --> 00:01:06,153
+That completes our tour of the Relativistic Two-Body Gravity Simulator. Grab a slider, launch a body, and see what orbits you can break.
+

@@ -1,0 +1,26 @@
+WEBVTT
+
+1
+00:00:02.891 --> 00:00:11.131
+Welcome to the Relativistic Two-Body Gravity Simulator. We start on the Stable Binary preset with instantaneous Newtonian gravity.
+
+2
+00:00:11.864 --> 00:00:21.864
+Each body displays a cyan velocity arrow and orange acceleration arrow, while the lower-left readout tracks energy, momentum, angular momentum, and precession.
+
+3
+00:00:22.334 --> 00:00:30.174
+Clicking Step advances the fourth-order Runge-Kutta integrator one tiny tick at a time so you can inspect every force vector.
+
+4
+00:00:30.636 --> 00:00:40.076
+Now press Play and raise the simulation speed. With high light speed and alpha at zero, Newton predicts closed, endlessly repeating ellipses.
+
+5
+00:00:40.795 --> 00:00:48.795
+Switching to Circular Barycentric places equal masses on a perfectly balanced circular orbit around their shared center of mass.
+
+6
+00:00:50.939 --> 00:01:00.459
+In this Newtonian limit, energy and angular momentum stay rock solid and precession remains zero. Next, we slow down the speed of light.
+

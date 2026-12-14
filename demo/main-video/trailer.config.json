@@ -1,0 +1,74 @@
+{
+  "projectName": "Relativistic 2-Body Gravity",
+  "tagline": "Finite-speed retarded gravity, Einstein orbital precession, and interactive relativistic binaries.",
+  "repoUrl": "math.cognotik.com/experiments/gravity/",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#05060a",
+    "surface": "#11141d",
+    "brand": "#5ad1ff",
+    "accent": "#ff7b5a",
+    "accentAlt": "#b88dff",
+    "text": "#f0f4ff",
+    "textMuted": "#a8b4d0"
+  },
+  "intro": {
+    "durationSec": 3.2,
+    "eyebrow": "Cognotik Math",
+    "title": "Relativistic 2-Body Gravity",
+    "subtitle": "Finite-speed retarded interactions, Einstein orbital precession, and interactive chaotic binaries.",
+    "badges": ["Retarded Gravity (c)", "Post-Newtonian GR", "RK4 Integrator"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "heading": "Explore Relativistic Gravity",
+    "subtitle": "Interactive in your browser — bend spacetime, launch custom orbits, and break Newton's third law.",
+    "url": "math.cognotik.com/experiments/gravity/",
+    "cta": "Launch Lab"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 18,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-newtonian-baseline",
+      "label": "Newtonian Baseline & Stable Binary",
+      "startSec": 2.8,
+      "endSec": 11.5
+    },
+    {
+      "slug": "02-retarded-gravity",
+      "label": "Finite Light Speed & Retarded Ghosts",
+      "startSec": 12.25,
+      "endSec": 29.1
+    },
+    {
+      "slug": "03-relativistic-precession",
+      "label": "Einstein Precession & Strong GR Rosettes",
+      "startSec": 41.3,
+      "endSec": 50.2
+    },
+    {
+      "slug": "04-chaos-and-extreme-systems",
+      "label": "Compact Black Hole Binaries",
+      "startSec": 31.15,
+      "endSec": 41.15
+    },
+    {
+      "slug": "05-viewport-and-interactive-launch",
+      "label": "Interactive Custom Velocity Launch",
+      "startSec": 36.65,
+      "endSec": 55.0
+    }
+  ]
+}
