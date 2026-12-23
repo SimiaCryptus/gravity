@@ -2,9 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#12151f" />
     <title>Relativistic 2-Body Gravity Simulator</title>
-    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="../../css/themes.css" />
+    <link rel="stylesheet" href="../../css/experiment-ui.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+    <script src="../../js/theme.js"></script>
     <!-- Favicons / site icon -->
     <link rel="icon" type="image/png" href="../../icon.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="../../icon.png" />
@@ -43,12 +47,352 @@
   <!-- manifest:seo:end -->
   </head>
   <body>
-    <a class="home-link" href="../../" title="Back to home">← Home</a>
-    <div id="app">
-      <canvas id="sim-canvas"></canvas>
-      <aside id="controls" class="panel"></aside>
-      <div id="readouts" class="readouts"></div>
+    <div class="exp-app" id="app" data-dock="float" data-experiment="gravity">
+      <!-- 1. Full-viewport interactive stage -->
+      <main class="exp-stage" id="stage">
+        <canvas
+          class="exp-canvas"
+          id="sim-canvas"
+          aria-label="Interactive relativistic 2-body gravity simulation canvas"
+        ></canvas>
+        <div class="exp-stage-hint" id="stage-hint">
+          Drag body to launch · Drag space to pan · Scroll or pinch to zoom ·
+          <kbd class="exp-kbd">Space</kbd> play/pause · <kbd class="exp-kbd">S</kbd> settings
+        </div>
+      </main>
+
+      <!-- 2. Minimal floating HUD bar -->
+      <header class="exp-hud" role="banner">
+        <div class="exp-hud-group">
+          <a class="exp-hud-btn" href="../../index.html" aria-label="Back to Math Explorations">
+            ←
+          </a>
+          <span class="exp-hud-title">Relativistic Gravity</span>
+          <button
+            class="exp-hud-btn exp-btn-primary"
+            id="btn-play"
+            data-act="playpause"
+            type="button"
+            aria-label="Play or pause simulation"
+          >
+            ▶ <span class="exp-hide-mobile">Play</span>
+          </button>
+          <button
+            class="exp-hud-btn"
+            id="btn-step"
+            data-act="step"
+            type="button"
+            aria-label="Step simulation forward"
+          >
+            ⏭ <span class="exp-hide-mobile">Step</span>
+          </button>
+          <button
+            class="exp-hud-btn"
+            id="btn-reset"
+            data-act="reset"
+            type="button"
+            aria-label="Reset simulation"
+          >
+            ↺ <span class="exp-hide-mobile">Reset</span>
+          </button>
+        </div>
+
+        <div class="exp-hud-group">
+          <div class="exp-telemetry" id="telemetry" aria-live="off">t = 0.00</div>
+          <button
+            class="exp-hud-btn exp-settings-btn"
+            id="btn-settings"
+            type="button"
+            aria-expanded="false"
+            aria-controls="controls"
+            aria-haspopup="dialog"
+            aria-label="Toggle settings"
+          >
+            ⚙ <span class="exp-hide-mobile">Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3. Docked splitter -->
+      <div
+        class="exp-splitter"
+        id="settings-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        hidden
+      ></div>
+
+      <!-- 4. Centralized Settings Popup -->
+      <div
+        class="exp-settings-popup"
+        id="controls"
+        role="dialog"
+        aria-label="Relativistic Gravity settings"
+        aria-modal="false"
+        hidden
+      >
+        <div class="exp-sheet-handle exp-only-mobile" aria-hidden="true"></div>
+
+        <div class="exp-popup-header" id="settings-drag-handle">
+          <h1 class="exp-popup-title">⚙ Settings</h1>
+          <div class="exp-popup-actions">
+            <button
+              class="exp-hud-btn exp-dock-btn exp-hide-mobile"
+              id="btn-dock"
+              type="button"
+              title="Dock to right side"
+              aria-label="Dock or undock settings panel"
+            >
+              ◧
+            </button>
+            <button
+              class="exp-hud-btn exp-close-btn"
+              id="btn-close-settings"
+              type="button"
+              aria-label="Close settings"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="exp-settings-search">
+          <input
+            class="exp-input"
+            id="settings-filter"
+            type="search"
+            placeholder="Filter settings…"
+            aria-label="Filter settings"
+          />
+        </div>
+
+        <!-- Level 1: Tabs -->
+        <div class="exp-tab-list" role="tablist" aria-label="Settings categories">
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-sim"
+            aria-selected="true"
+            aria-controls="panel-sim"
+            type="button"
+          >
+            Simulation
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-cam"
+            aria-selected="false"
+            aria-controls="panel-cam"
+            type="button"
+          >
+            Camera
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-vis"
+            aria-selected="false"
+            aria-controls="panel-vis"
+            type="button"
+          >
+            Visuals
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-analysis"
+            aria-selected="false"
+            aria-controls="panel-analysis"
+            type="button"
+          >
+            Telemetry
+          </button>
+          <button
+            class="exp-tab"
+            role="tab"
+            id="tab-about"
+            aria-selected="false"
+            aria-controls="panel-about"
+            type="button"
+          >
+            About
+          </button>
+        </div>
+
+        <!-- Level 2: Collapsible sections inside each tab -->
+        <div class="exp-popup-body">
+          <!-- Tab 1: Simulation -->
+          <section class="exp-tab-panel" role="tabpanel" id="panel-sim" aria-labelledby="tab-sim">
+            <details class="exp-section" data-section-id="presets" open>
+              <summary class="exp-section-summary">Orbital Presets</summary>
+              <div class="exp-section-body" id="mount-presets"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="favorites">
+              <summary class="exp-section-summary">★ Favorites</summary>
+              <div class="exp-section-body" id="exp-favorites-mount"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="physics" open>
+              <summary class="exp-section-summary">Physics &amp; Bodies</summary>
+              <div class="exp-section-body" id="mount-physics"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="integrator">
+              <summary class="exp-section-summary">Integrator &amp; Speed</summary>
+              <div class="exp-section-body" id="mount-integrator"></div>
+            </details>
+          </section>
+
+          <!-- Tab 2: Camera -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-cam"
+            aria-labelledby="tab-cam"
+            hidden
+          >
+            <details class="exp-section" data-section-id="follow" open>
+              <summary class="exp-section-summary">Follow &amp; Framing</summary>
+              <div class="exp-section-body" id="mount-follow"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="locks" open>
+              <summary class="exp-section-summary">Camera Locks</summary>
+              <div class="exp-section-body" id="mount-locks"></div>
+            </details>
+          </section>
+
+          <!-- Tab 3: Visuals -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-vis"
+            aria-labelledby="tab-vis"
+            hidden
+          >
+            <details class="exp-section" data-section-id="overlays" open>
+              <summary class="exp-section-summary">Force &amp; Vector Overlays</summary>
+              <div class="exp-section-body" id="mount-overlays"></div>
+            </details>
+
+            <details class="exp-section" data-section-id="theme" open>
+              <summary class="exp-section-summary">Color Theme</summary>
+              <div class="exp-section-body">
+                <div
+                  class="theme-menu-inline"
+                  id="theme-menu"
+                  role="menu"
+                  aria-label="Color theme"
+                ></div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Tab 4: Telemetry -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-analysis"
+            aria-labelledby="tab-analysis"
+            hidden
+          >
+            <details class="exp-section" data-section-id="readouts" open>
+              <summary class="exp-section-summary">Live Readouts</summary>
+              <div class="exp-section-body">
+                <div class="exp-metrics readouts" id="readouts"></div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Tab 5: About -->
+          <section
+            class="exp-tab-panel"
+            role="tabpanel"
+            id="panel-about"
+            aria-labelledby="tab-about"
+            hidden
+          >
+            <details class="exp-section" data-section-id="overview" open>
+              <summary class="exp-section-summary">Overview</summary>
+              <div class="exp-section-body">
+                <p class="exp-note">
+                  <strong>Relativistic 2-Body Gravity</strong> models two gravitating bodies with
+                  finite signal propagation speed <em>c</em> (retarded interactions) and
+                  post-Newtonian relativistic precession controlled by <em>α</em>.
+                </p>
+                <p class="exp-note">
+                  Lowering <em>c</em> exposes the light-cone delay between where a body is now and
+                  where its partner observes it, producing non-conservative retarded torques and
+                  rosette perihelion precession.
+                </p>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="shortcuts" open>
+              <summary class="exp-section-summary">Controls &amp; Shortcuts</summary>
+              <div class="exp-section-body">
+                <p class="exp-note">
+                  <kbd class="exp-kbd">Drag body</kbd> Launch / adjust velocity vector
+                </p>
+                <p class="exp-note">
+                  <kbd class="exp-kbd">Drag space</kbd> Pan camera (switches to Free mode)
+                </p>
+                <p class="exp-note"><kbd class="exp-kbd">Scroll / Pinch</kbd> Zoom viewport</p>
+                <p class="exp-note"><kbd class="exp-kbd">Space</kbd> Play / pause simulation</p>
+                <p class="exp-note"><kbd class="exp-kbd">.</kbd> Step one physics tick</p>
+                <p class="exp-note">
+                  <kbd class="exp-kbd">S</kbd> or <kbd class="exp-kbd">,</kbd> Toggle settings
+                </p>
+                <p class="exp-note"><kbd class="exp-kbd">H</kbd> Toggle clean / hidden HUD</p>
+                <p class="exp-note"><kbd class="exp-kbd">Ctrl/⌘+V</kbd> Paste config JSON or link</p>
+                <p class="exp-note">
+                  <kbd class="exp-kbd">Double-click slider</kbd> Reset parameter to preset default
+                </p>
+              </div>
+            </details>
+
+            <details class="exp-section" data-section-id="further-reading" open>
+              <summary class="exp-section-summary">Further Reading</summary>
+              <div class="exp-section-body exp-link-list">
+                <a class="exp-link-row" href="../../companion/gravity/index.html" target="_blank" rel="noopener">
+                  <span>Overview &amp; Companion Page</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="exp-link-row" href="./demo/series/index.html" target="_blank" rel="noopener">
+                  <span>Narrated Demo Video Series</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="exp-link-row" href="../../glossary/index.html" target="_blank" rel="noopener">
+                  <span>Mathematical Glossary</span><span class="exp-link-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="exp-popup-footer">
+          <button class="exp-btn exp-btn-ghost" id="btn-reset-defaults" type="button">
+            ↺ Defaults
+          </button>
+          <div class="exp-btn-group">
+            <span class="exp-popover-anchor">
+              <button class="exp-btn exp-btn-ghost" id="btn-share-menu" type="button">
+                🔗 Share ▾
+              </button>
+            </span>
+            <span class="exp-popover-anchor">
+              <button class="exp-btn exp-btn-ghost" id="btn-json-menu" type="button">
+                { } JSON ▾
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div class="exp-resize-handle exp-hide-mobile" data-resize="se" aria-hidden="true"></div>
+      </div>
     </div>
+
+    <script type="module" src="../../js/experiment-ui.js"></script>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

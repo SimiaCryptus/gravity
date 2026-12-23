@@ -35,6 +35,11 @@ export class Renderer {
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    if (typeof ResizeObserver !== 'undefined') {
+      const target = canvas.parentElement || canvas;
+      this._resizeObserver = new ResizeObserver(() => this.resize());
+      this._resizeObserver.observe(target);
+    }
   }
 
   _initStars() {
@@ -55,11 +60,13 @@ export class Renderer {
 
   resize() {
     const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.canvas.clientWidth * dpr;
-    this.canvas.height = this.canvas.clientHeight * dpr;
+    const cw = Math.max(1, this.canvas.clientWidth);
+    const ch = Math.max(1, this.canvas.clientHeight);
+    this.canvas.width = Math.round(cw * dpr);
+    this.canvas.height = Math.round(ch * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.w = this.canvas.clientWidth;
-    this.h = this.canvas.clientHeight;
+    this.w = cw;
+    this.h = ch;
   }
 
   // world -> screen

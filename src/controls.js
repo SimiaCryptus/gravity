@@ -1,14 +1,78 @@
 import { presets, presetKeys } from './presets.js';
 
 const SLIDERS = [
-  { key: 'mass1', label: 'Mass 1', min: 1, max: 1000, step: 1 },
-  { key: 'mass2', label: 'Mass 2', min: 1, max: 1000, step: 1 },
-  { key: 'c', label: 'c (light speed)', min: 4, max: 1000, step: 1 },
-  { key: 'alpha', label: 'alpha (relativity)', min: 0, max: 1, step: 0.01 },
-  { key: 'G', label: 'G (coupling)', min: 0.05, max: 10, step: 0.05 },
-  { key: 'dt', label: 'dt (step)', min: 0.001, max: 0.05, step: 0.001 },
-  { key: 'epsilon', label: 'softening eps', min: 0.1, max: 20, step: 0.1 },
-  { key: 'speed', label: 'speed (steps/frame)', min: 1, max: 60, step: 1 },
+  {
+    key: 'mass1',
+    label: 'Mass 1',
+    min: 1,
+    max: 1000,
+    step: 1,
+    group: 'physics',
+    tip: 'Gravitational mass of Body A.',
+  },
+  {
+    key: 'mass2',
+    label: 'Mass 2',
+    min: 1,
+    max: 1000,
+    step: 1,
+    group: 'physics',
+    tip: 'Gravitational mass of Body B.',
+  },
+  {
+    key: 'c',
+    label: 'c (light speed)',
+    min: 4,
+    max: 1000,
+    step: 1,
+    group: 'physics',
+    tip: 'Finite propagation speed of gravity. Lower c increases retarded delay.',
+  },
+  {
+    key: 'alpha',
+    label: 'alpha (relativity)',
+    min: 0,
+    max: 1,
+    step: 0.01,
+    group: 'physics',
+    tip: 'Post-Newtonian relativistic precession coupling (0 = Newtonian, 1 = full GR-like).',
+  },
+  {
+    key: 'G',
+    label: 'G (coupling)',
+    min: 0.05,
+    max: 10,
+    step: 0.05,
+    group: 'physics',
+    tip: 'Gravitational coupling constant G.',
+  },
+  {
+    key: 'dt',
+    label: 'dt (step)',
+    min: 0.001,
+    max: 0.05,
+    step: 0.001,
+    group: 'integrator',
+    tip: 'Physics integration timestep per sub-step.',
+  },
+  {
+    key: 'epsilon',
+    label: 'softening eps',
+    min: 0.1,
+    max: 20,
+    step: 0.1,
+    group: 'integrator',
+    tip: 'Plummer softening length ε to prevent singular forces at close encounters.',
+  },
+  {
+    key: 'speed',
+    label: 'speed (steps/frame)',
+    min: 1,
+    max: 60,
+    step: 1,
+    group: 'integrator',
+    tip: 'Number of physics sub-steps executed per animation frame.',
+  },
 ];
 
 export class Controls {
@@ -17,23 +81,26 @@ export class Controls {
     this.sim = handlers.simulation;
     this.handlers = handlers;
     this.inputs = {};
+    this.lockInputs = {};
     this.speed = 8;
     this._build();
   }
 
-  _row(html) {
-    const div = document.createElement('div');
-    div.className = 'control-row';
-    div.innerHTML = html;
-    return div;
-  }
-
   _build() {
-    this.mount.innerHTML = '<h2>✦ Controls</h2>';
+    const presetsMount = this.mount.querySelector('#mount-presets') || this.mount;
+    const physicsMount = this.mount.querySelector('#mount-physics') || this.mount;
+    const integratorMount = this.mount.querySelector('#mount-integrator') || this.mount;
+    const followMount = this.mount.querySelector('#mount-follow') || this.mount;
+    const locksMount = this.mount.querySelector('#mount-locks') || this.mount;
+    const overlaysMount = this.mount.querySelector('#mount-overlays') || this.mount;
 
-    // preset selector
+    // --- Preset selector ---
+    const presetField = document.createElement('label');
+    presetField.className = 'exp-field control-row';
+    presetField.innerHTML = `<span class="exp-field-label" data-tip="Load a curated two-body orbital configuration.">Preset</span>`;
     const select = document.createElement('select');
-    select.className = 'preset-select';
+    select.className = 'exp-select preset-select';
+    select.id = 'preset-select';
     presetKeys.forEach((k) => {
       const opt = document.createElement('option');
       opt.value = k;
@@ -42,72 +109,77 @@ export class Controls {
     });
     select.addEventListener('change', () => this.handlers.onPreset(select.value));
     this.presetSelect = select;
-    this.mount.appendChild(select);
+    presetField.appendChild(select);
+    presetsMount.appendChild(presetField);
 
-    // --- camera / viewport section ---
-    const camHeader = document.createElement('div');
-    camHeader.className = 'section-header';
-    camHeader.textContent = 'Viewport';
-    this.mount.appendChild(camHeader);
-
-    // follow mode selector
-    const followRow = this._row(`
-          <label>Follow <span class="val"></span></label>
-          <select class="follow-select">
-            <option value="fit">Free fit (auto-zoom)</option>
-            <option value="free">Free (manual)</option>
-            <option value="a">Body A</option>
-            <option value="b">Body B</option>
-            <option value="com">Center of mass</option>
-          </select>
-        `);
+    // --- Follow mode & Reset View ---
+    const followRow = document.createElement('label');
+    followRow.className = 'exp-field control-row';
+    followRow.innerHTML = `
+      <span class="exp-field-label" data-tip="Camera tracking target or automatic framing mode.">Follow</span>
+      <select class="exp-select follow-select" id="follow-select">
+        <option value="fit">Free fit (auto-zoom)</option>
+        <option value="free">Free (manual)</option>
+        <option value="a">Body A</option>
+        <option value="b">Body B</option>
+        <option value="com">Center of mass</option>
+      </select>
+    `;
     const followSelect = followRow.querySelector('.follow-select');
     followSelect.addEventListener('change', () => {
       if (this.handlers.onFollowMode) this.handlers.onFollowMode(followSelect.value);
     });
     this.followSelect = followSelect;
-    this.mount.appendChild(followRow);
+    followMount.appendChild(followRow);
 
-    // Lock + reset rows for location / scale / velocity.
+    const resetViewBtn = document.createElement('button');
+    resetViewBtn.className = 'exp-btn';
+    resetViewBtn.type = 'button';
+    resetViewBtn.dataset.act = 'resetview';
+    resetViewBtn.textContent = '⌖ Reset View';
+    followMount.appendChild(resetViewBtn);
+
+    // --- Lock + reset rows for location / scale / velocity ---
     const lockDefs = [
-      { key: 'location', label: 'Location' },
-      { key: 'scale', label: 'Scale' },
-      { key: 'velocity', label: 'Velocity' },
+      { key: 'location', label: 'Location', tip: 'Lock automatic camera pan/centering.' },
+      { key: 'scale', label: 'Scale', tip: 'Lock automatic camera zoom level.' },
+      { key: 'velocity', label: 'Velocity', tip: 'Lock velocity-compensation frame tracking.' },
     ];
     lockDefs.forEach((d) => {
-      const row = this._row(`
-            <div class="lock-row">
-              <span class="lock-name">${d.label}</span>
-              <label class="lock-toggle">
-                <input type="checkbox" data-lock="${d.key}" />
-                <span>lock</span>
-              </label>
-              <button data-resetcam="${d.key}">reset</button>
-            </div>
-          `);
+      const row = document.createElement('div');
+      row.className = 'exp-field control-row';
+      row.innerHTML = `
+        <div class="lock-row">
+          <span class="lock-name exp-field-label" data-tip="${d.tip}">${d.label}</span>
+          <label class="lock-toggle">
+            <input type="checkbox" data-lock="${d.key}" />
+            <span>lock</span>
+          </label>
+          <button class="exp-btn" type="button" data-resetcam="${d.key}">reset</button>
+        </div>
+      `;
       const cb = row.querySelector(`[data-lock="${d.key}"]`);
       cb.addEventListener('change', () => {
         if (this.handlers.onLock) this.handlers.onLock(d.key, cb.checked);
       });
+      this.lockInputs[d.key] = cb;
       const btn = row.querySelector(`[data-resetcam="${d.key}"]`);
       btn.addEventListener('click', () => {
         if (this.handlers.onResetCam) this.handlers.onResetCam(d.key);
       });
-      this.mount.appendChild(row);
+      locksMount.appendChild(row);
     });
 
-    // --- physics section ---
-    const physHeader = document.createElement('div');
-    physHeader.className = 'section-header';
-    physHeader.textContent = 'Physics';
-    this.mount.appendChild(physHeader);
-
-    // sliders
+    // --- Physics & Integrator sliders ---
     SLIDERS.forEach((cfg) => {
-      const row = this._row(`
-            <label>${cfg.label} <span class="val"></span></label>
-            <input type="range" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" />
-          `);
+      const targetMount = cfg.group === 'integrator' ? integratorMount : physicsMount;
+      const row = document.createElement('label');
+      row.className = 'exp-field exp-slider-row control-row';
+      row.innerHTML = `
+        <span class="exp-field-label" data-tip="${cfg.tip}">${cfg.label}</span>
+        <input id="param-${cfg.key}" type="range" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" />
+        <output class="exp-value val" for="param-${cfg.key}"></output>
+      `;
       const input = row.querySelector('input');
       const val = row.querySelector('.val');
       input.addEventListener('input', () => {
@@ -115,43 +187,56 @@ export class Controls {
         this._applySlider(cfg.key, parseFloat(input.value));
       });
       this.inputs[cfg.key] = { input, val };
-      this.mount.appendChild(row);
+      targetMount.appendChild(row);
     });
 
-    // buttons
-    const btnRow = document.createElement('div');
-    btnRow.className = 'button-row';
-    btnRow.innerHTML = `
-          <button data-act="playpause">Play</button>
-          <button data-act="step">Step</button>
-          <button data-act="reset">Reset</button>
-          <button data-act="resetview">Reset View</button>
-        `;
-    btnRow.addEventListener('click', (e) => {
-      const act = e.target.dataset.act;
-      if (act === 'playpause') this.handlers.onPlayPause();
-      else if (act === 'step') this.handlers.onStep();
-      else if (act === 'reset') this.handlers.onReset();
-      else if (act === 'resetview') {
-        if (this.handlers.onResetView) this.handlers.onResetView();
-      }
+    // --- Wire transport & action buttons (HUD + Camera tab) ---
+    const wireAct = (act, fn) => {
+      document.querySelectorAll(`[data-act="${act}"]`).forEach((btn) => {
+        btn.addEventListener('click', fn);
+      });
+    };
+    wireAct('playpause', () => this.handlers.onPlayPause());
+    wireAct('step', () => this.handlers.onStep());
+    wireAct('reset', () => this.handlers.onReset());
+    wireAct('resetview', () => {
+      if (this.handlers.onResetView) this.handlers.onResetView();
     });
-    this.playBtn = btnRow.querySelector('[data-act="playpause"]');
-    this.mount.appendChild(btnRow);
-    // toggle row for visual overlays
-    const toggleRow = this._row(`
-          <label>
-            <span>Retarded force vectors</span>
-            <input type="checkbox" data-toggle="retarded" checked />
-          </label>
-        `);
-    const retToggle = toggleRow.querySelector('[data-toggle="retarded"]');
+    this.playBtns = [...document.querySelectorAll('[data-act="playpause"]')];
+    this.playBtn = this.playBtns[0] || null;
+
+    // --- Visual overlay toggles ---
+    const retRow = document.createElement('label');
+    retRow.className = 'exp-field exp-toggle control-row';
+    retRow.innerHTML = `
+      <span class="exp-field-label" data-tip="Draw light-cone ghost positions and retarded gravitational force directions.">
+        Retarded force vectors
+      </span>
+      <input type="checkbox" data-toggle="retarded" checked />
+    `;
+    const retToggle = retRow.querySelector('[data-toggle="retarded"]');
     retToggle.addEventListener('change', () => {
       if (this.handlers.onToggleRetarded) this.handlers.onToggleRetarded(retToggle.checked);
     });
-    this.mount.appendChild(toggleRow);
+    this.retToggle = retToggle;
+    overlaysMount.appendChild(retRow);
 
-    this.sync();
+    const vecRow = document.createElement('label');
+    vecRow.className = 'exp-field exp-toggle control-row';
+    vecRow.innerHTML = `
+      <span class="exp-field-label" data-tip="Draw instantaneous velocity (cyan) and acceleration (orange) arrows.">
+        Velocity &amp; accel vectors
+      </span>
+      <input type="checkbox" data-toggle="vectors" checked />
+    `;
+    const vecToggle = vecRow.querySelector('[data-toggle="vectors"]');
+    vecToggle.addEventListener('change', () => {
+      if (this.handlers.onToggleVectors) this.handlers.onToggleVectors(vecToggle.checked);
+    });
+    this.vecToggle = vecToggle;
+    overlaysMount.appendChild(vecRow);
+
+    this.sync(true);
   }
 
   _applySlider(key, value) {
@@ -162,22 +247,49 @@ export class Controls {
       this.speed = value;
       if (this.handlers.onSpeed) this.handlers.onSpeed(value);
     } else sim.setParams({ [key]: value });
+    if (this.handlers.onParamChange) this.handlers.onParamChange(key, value);
   }
 
   setPlaying(playing) {
-    this.playBtn.textContent = playing ? 'Pause' : 'Play';
+    for (const btn of this.playBtns) {
+      if (btn.id === 'btn-play') {
+        btn.innerHTML = playing
+          ? '⏸ <span class="exp-hide-mobile">Pause</span>'
+          : '▶ <span class="exp-hide-mobile">Play</span>';
+      } else {
+        btn.textContent = playing ? 'Pause' : 'Play';
+      }
+    }
   }
 
   setPreset(key) {
-    this.presetSelect.value = key;
+    if (this.presetSelect) this.presetSelect.value = key;
   }
 
   setFollowMode(mode) {
     if (this.followSelect) this.followSelect.value = mode;
   }
 
-  // refresh slider values from simulation state
-  sync() {
+  setLock(which, on) {
+    if (this.lockInputs[which]) this.lockInputs[which].checked = Boolean(on);
+  }
+
+  setRetarded(on) {
+    if (this.retToggle) this.retToggle.checked = Boolean(on);
+  }
+
+  setVectors(on) {
+    if (this.vecToggle) this.vecToggle.checked = Boolean(on);
+  }
+
+  resetLocks() {
+    for (const cb of Object.values(this.lockInputs)) {
+      cb.checked = false;
+    }
+  }
+
+  // Refresh slider values from simulation state (and optionally record defaults for dblclick reset).
+  sync(updateDefaults = false) {
     const sim = this.sim;
     const map = {
       mass1: sim.bodies[0].mass,
@@ -193,7 +305,10 @@ export class Controls {
       const entry = this.inputs[key];
       if (!entry) continue;
       entry.input.value = v;
-      entry.val.textContent = typeof v === 'number' ? v : v;
+      if (updateDefaults) {
+        entry.input.dataset.default = String(key === 'speed' ? 8 : v);
+      }
+      entry.val.textContent = String(v);
     }
   }
 }
