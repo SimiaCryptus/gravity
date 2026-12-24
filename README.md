@@ -1,102 +1,72 @@
 # Relativistic 2-Body Gravity Simulator
 
-## What This Is
+An interactive two-body orbital laboratory where gravity propagates at a finite speed $c$ and blends smoothly from classical Newtonian ellipses into post-Newtonian rosette precession and retarded-torque instabilities.
 
-An interactive simulation of two bodies orbiting each other under
-gravity—but with a twist that most textbook orbit demos leave out: gravity
-that takes _time_ to travel, and a tunable dial that blends smooth Newtonian
-motion into something closer to Einstein's picture of the world. The result
-is a small, hands-on playground where you can watch orbits do things they
-"aren't supposed to" do; they slowly rotate, wobble, and occasionally fling
-off into chaos, all in response to sliders you control in real time.
+---
 
-This is meant to be _seen and played with_, not read about. If you have ever
-wondered why Mercury's orbit doesn't quite close on itself the way Newton
-promised, this is a way to build that intuition with your own hands.
+## What You're Seeing (Quick Visual Guide)
 
-## A Little Background
+- **Glowing orbs & fading trails:** Two gravitating bodies and up to 4,096 samples of their recent orbital history—closed loops signal Newtonian conservation, rotating petals signal relativistic precession, and widening spirals signal retarded-gravity work.
+- **Cyan & orange arrows (`Velocity & accel vectors`):** Instantaneous velocity $\mathbf{v}$ (cyan) and acceleration $\mathbf{a}$ (orange) on each body; toggleable under **Visuals**.
+- **Gold "ghost" rings, dashed tethers & violet arrows (`Retarded force vectors`):** Each gold ring marks where a body *was* at the retarded time $t_{\mathrm{ret}}$ when its gravitational signal left; the dashed gold line measures the light-cone lag, and the violet arrow shows the actual delayed line of sight.
+- **Live HUD & Telemetry:** The top bar tracks time $t$ and Newtonian energy $E$; **Settings → Telemetry** adds total momentum $|\mathbf{p}|$, angular momentum $L$, and live perihelion precession per orbit.
 
-Isaac Newton gave us a wonderfully simple rule: every mass pulls on every
-other mass, with a force that weakens with the square of the distance. That
-rule is astonishingly good—good enough to fly spacecraft across the solar
-system—and it predicts that two bodies trace out perfect, endlessly repeating
-ellipses.
+---
 
-But the universe is subtler than that in two important ways:
+## Try These First (3 Signature Recipes)
 
-- **Nothing is instantaneous.** Gravity, like light, travels at a finite
-  speed. So a body doesn't respond to where its partner _is_; it responds to
-  where its partner _was_, a moment ago, when the signal left. Astronomers
-  call this the "retarded" position (a delightfully old-fashioned term for a
-  time-delayed one).
-- **Motion changes gravity.** In Einstein's relativity, fast-moving, massive,
-  tightly-bound systems feel corrections that Newton never accounted for.
+Open **Settings** (`S` or `,`) → **Simulation → Orbital Presets** and press **`Space`** to play:
 
-Individually, these effects are tiny for everyday orbits. But they accumulate.
-The most famous fingerprint is the slow _precession_ of Mercury's orbit—its
-ellipse rotates by a mere 43 arcseconds per century beyond what Newton
-predicts, and explaining that sliver was one of general relativity's first
-great triumphs. This simulator lets you crank those normally-invisible effects
-up until they become impossible to miss.
+| Recipe | Preset & Settings | What to Watch For |
+| --- | --- | --- |
+| **1. Newtonian Baseline** | **`Circular Barycentric`** (`c = 1000`, `alpha = 0`) | Closed repeating circles, steady `Energy` and `L`, and gold retarded ghosts sitting directly on top of each body. |
+| **2. Pure Light-Cone Lag** | **`Pure Retardation`** (`c = 8`, `alpha = 0`), set `speed` to `3` | Gold ghost rings visibly trail behind each body; violet force arrows aim off-center, creating a retarded torque that pumps `Energy` and `L` upward. |
+| **3. Relativistic Rosette** | **`Rosette (Strong GR)`** (`c = 12`, `alpha = 1.0`), set `Camera → Follow` to **`Body A`** | Rapid perihelion advance weaves glowing flower-petal rosettes while **Telemetry** tracks `precession/orbit` in degrees. |
 
-## What You'll See and Control
+> **Tip:** You can also drag any body directly on the canvas to launch it with a custom velocity vector, drag empty space to pan, and scroll or pinch to zoom.
 
-On screen: two bodies, their glowing trails, and optional overlays showing
-velocity and force directions. Because gravity here is time-delayed and the
-forces are no longer perfectly balanced, the system genuinely evolves on its
-own—there's no fixed center, and the orbits are free to drift, rotate, and
-surprise you.
+---
 
-The controls are where the fun lives:
+## How It Works (Intuition & Core Math)
 
-| Control                | What it does                                        |
-| ---------------------- | --------------------------------------------------- |
-| **Mass 1 / Mass 2**    | How heavy each body is (and thus how hard it pulls) |
-| **Initial velocity**   | Drag to set how fast and which way each body starts |
-| **Speed of light `c`** | Lower it to exaggerate the time-delay effects       |
-| **Relativity `alpha`** | Blend from pure Newton (0) to fully-corrected (1)   |
-| **Gravity `G`**        | Overall strength of the pull                        |
-| **Presets**            | Load a stable binary, a precessing orbit, or chaos  |
+In Newtonian gravity, two masses pull along the instantaneous line connecting them, conserving energy and angular momentum so bound orbits close into exact ellipses. When gravitational signals travel at a finite speed $c$, however, body $A$ responds to body $B$'s **retarded position** on its past light cone:
 
-The two dials I find most rewarding are the **speed of light** and the
-**relativity strength**. Turn them both toward their "off" settings and you
-recover Newton's tidy, closed ellipses—a reassuring sanity check. Nudge them
-the other way and watch the orbit slowly rotate around, trace out flower-petal
-rosettes, and eventually tip into unpredictable, chaotic paths.
+$$
+t_{\mathrm{ret}} = t - \frac{\|\mathbf{r}_B(t_{\mathrm{ret}}) - \mathbf{r}_A(t)\|}{c}
+$$
 
-## Why It's Interesting
+At each fourth-order Runge–Kutta (RK4) sub-step, the simulator solves this equation via fixed-point iteration over a cubic Hermite-interpolated 4,096-sample ring buffer (`src/history.js`, `src/physics.js`), then evaluates a Plummer-softened Newtonian pull plus an $\alpha$-weighted, Einstein–Infeld–Hoffmann–inspired $O(v^2/c^2)$ correction and Lorentz-factor blend:
 
-A few reasons this captured my attention enough to build it:
+$$
+\mathbf{a}_{\mathrm{N}} = \frac{G m_B}{\bigl(\|\mathbf{d}\|^2 + \varepsilon^2\bigr)^{3/2}}\,\mathbf{d}, \qquad
+\mathbf{a}_{\mathrm{rel}} = \alpha \frac{G m_B}{r_\varepsilon^2 c^2}\left[\left(\frac{4 G m_B}{r_\varepsilon} - v_{\mathrm{rel}}^2 + 4 v_r^2\right)\hat{\mathbf{n}} + 4 v_r \mathbf{v}_{\mathrm{rel}}\right]
+$$
 
-1. **It makes the invisible visible.** The precession that took decades of
-   careful astronomy to detect becomes something you can dial up and watch in
-   seconds.
-2. **It rewards curiosity.** Small changes to the starting conditions can
-   produce wildly different long-term behavior; this is a gentle, visual
-   doorway into chaos and sensitivity to initial conditions.
-3. **It bridges two worlds.** Classical mechanics and general relativity are
-   usually taught in separate courses, years apart. Here they sit on the same
-   screen, connected by a single slider.
+This is an **illustrative, tunable physics sandbox** rather than an exact solver of Einstein's field equations—letting you isolate finite-speed retardation ($\alpha = 0$, low $c$) and post-Newtonian precession ($\alpha > 0$) side by side. For intuition and guided browser labs, read the [Background & Learning Guide](./docs/education/01-background.md); for exact equations, integrator details, and discrepancy notes, see [Algorithm & Math](./docs/algorithm-and-math.md).
 
-A caveat worth stating plainly, in the spirit of honesty: this is an
-_illustrative_ tool, not a precise solver of Einstein's equations. The
-relativistic corrections are qualitative and deliberately tunable—chosen to
-build intuition and delight the eye, not to publish in an astrophysics
-journal. Think of it as a well-made physical analogy rather than a telescope.
+---
 
-## Who Might Enjoy It
+## Documentation & Exploration Map
 
-- **The simply curious**, who've heard that "gravity bends space and time" and
-  want to poke at what that actually looks like.
-- **Students** meeting orbits, energy conservation, or relativity for the
-  first time, who benefit from seeing a concept move before pinning it down
-  with equations.
-- **Educators** looking for a live, tweakable demo to spark a classroom
-  conversation about why Newton isn't quite the whole story.
-- **Tinkerers and armchair physicists** who like turning knobs until the
-  pretty pictures break in instructive ways.
+| Resource | Purpose | Audience |
+| --- | --- | --- |
+| [Background & Learning Guide](./docs/education/01-background.md) | Intuition, visual & control-panel decoder, and 5 Predict → Observe → Explain browser labs | Curious readers & students |
+| [Algorithm & Math](./docs/algorithm-and-math.md) | Code-grounded equations, light-cone solver, Hermite history buffer, parameter table & discrepancy audit | Engineers & physicists |
+| [Narrated Demo Video Series](./demo/series/index.html) | 5-episode narrated Playwright walkthrough covering Newtonian baseline, retardation, precession, chaos, and camera/launch tools | Visual learners |
+| [Mathematical Glossary](../../glossary/index.html) | Site-wide reference for orbital mechanics, relativity, numerical integration, and chaos terminology | All readers |
 
-No prior physics is required—just a willingness to grab a slider and see what
-happens.
+---
 
-I'm looking forward to hearing which orbits you manage to break. Enjoy!
+## Running Locally
+
+From `Math/experiments/gravity/`:
+
+```bash
+# Run unit tests (vector math, Hermite history buffer, physics, RK4/Verlet integrators)
+npm test
+
+# Serve the interactive simulator locally (or serve from the parent Math/ directory)
+npm run serve
+```
+
+> **Note:** Serving from `Math/` (rather than inside `experiments/gravity/` alone) ensures shared stylesheets (`../../css/experiment-ui.css`), theme scripts (`../../js/theme.js`), and companion links resolve identically to production.
