@@ -1,17 +1,19 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSweepSlider,
   installDemoCursor,
   letOrbitRun,
   readSimTime,
   selectPreset,
+  selectSettingsTab,
   setPlaying,
   setupEpisode,
   showIntroSplash,
   showOutroSplash,
   sliderByLabel,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -78,10 +80,7 @@ test("Episode 1: Newtonian baseline, HUD readouts, and closed orbits", async ({
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#sim-canvas")).toBeVisible();
-  await expect(page.locator("#controls")).toBeVisible();
-  await expect(page.locator("#readouts")).toContainText("integrator = rk4");
-  await waitForRender(page);
+  await waitForAppReady(page);
 
   await narrator.say(page, NARRATION.intro);
   await demo.capture(
@@ -90,10 +89,14 @@ test("Episode 1: Newtonian baseline, HUD readouts, and closed orbits", async ({
     "Initial Stable Binary preset (c = 1000, alpha = 0) ready to run.",
   );
 
-  await narrator.say(page, NARRATION.hud);
+  await narrator.speakDuring(page, NARRATION.hud, async () => {
+    await selectSettingsTab(page, "tab-analysis", paced, 300);
+    if (paced) await page.waitForTimeout(1400);
+    await closeSettings(page, paced, 200);
+  });
 
   await narrator.speakDuring(page, NARRATION.step, async () => {
-    const stepBtn = page.locator('#controls button[data-act="step"]');
+    const stepBtn = page.locator("#btn-step");
     await demoClick(page, stepBtn, paced, 300);
     await demoClick(page, stepBtn, paced, 300);
     await demoClick(page, stepBtn, paced, 300);
@@ -108,6 +111,7 @@ test("Episode 1: Newtonian baseline, HUD readouts, and closed orbits", async ({
       paced,
       { steps: 16, durationMs: 650, pauseAfterMs: 200 },
     );
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 250);
     await letOrbitRun(page, paced, 2800, 300);
   });
@@ -119,6 +123,7 @@ test("Episode 1: Newtonian baseline, HUD readouts, and closed orbits", async ({
 
   await narrator.speakDuring(page, NARRATION.circular, async () => {
     await selectPreset(page, "circular", paced, 300);
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 250);
     await letOrbitRun(page, paced, 2600, 300);
   });

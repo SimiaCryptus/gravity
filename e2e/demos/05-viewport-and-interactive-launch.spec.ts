@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoDragCanvas,
   demoSetCheckbox,
   demoSweepSlider,
+  ensureControlVisible,
   installDemoCursor,
   letOrbitRun,
   readSimTime,
@@ -14,7 +16,7 @@ import {
   showIntroSplash,
   showOutroSplash,
   sliderByLabel,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -83,8 +85,7 @@ test("Episode 5: Camera follow modes, viewport locks, and drag-to-launch velocit
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#sim-canvas")).toBeVisible();
-  await waitForRender(page);
+  await waitForAppReady(page);
 
   await narrator.speakDuring(page, NARRATION.intro, async () => {
     await selectPreset(page, "eccentric", paced, 350);
@@ -95,12 +96,14 @@ test("Episode 5: Camera follow modes, viewport locks, and drag-to-launch velocit
       paced,
       { steps: 14, durationMs: 550, pauseAfterMs: 150 },
     );
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 200);
     await letOrbitRun(page, paced, 1800, 200);
   });
 
   await narrator.speakDuring(page, NARRATION.followBodyB, async () => {
     await selectFollowMode(page, "b", paced, 300);
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2200, 250);
   });
   await expect(page.locator("#controls select.follow-select")).toHaveValue("b");
@@ -119,6 +122,7 @@ test("Episode 5: Camera follow modes, viewport locks, and drag-to-launch velocit
       paced,
       300,
     );
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2000, 250);
   });
   await demo.capture(
@@ -128,12 +132,10 @@ test("Episode 5: Camera follow modes, viewport locks, and drag-to-launch velocit
   );
 
   await narrator.speakDuring(page, NARRATION.resetView, async () => {
-    await demoClick(
-      page,
-      page.locator('#controls button[data-act="resetview"]'),
-      paced,
-      400,
-    );
+    const resetViewBtn = page.locator('#controls button[data-act="resetview"]');
+    await ensureControlVisible(page, resetViewBtn, paced);
+    await demoClick(page, resetViewBtn, paced, 400);
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 1200, 150);
   });
   await expect(page.locator("#controls select.follow-select")).toHaveValue(
@@ -142,12 +144,10 @@ test("Episode 5: Camera follow modes, viewport locks, and drag-to-launch velocit
 
   await narrator.speakDuring(page, NARRATION.customLaunch, async () => {
     await selectPreset(page, "binary", paced, 300);
-    await demoClick(
-      page,
-      page.locator('#controls button[data-act="resetview"]'),
-      paced,
-      250,
-    );
+    const resetViewBtn = page.locator('#controls button[data-act="resetview"]');
+    await ensureControlVisible(page, resetViewBtn, paced);
+    await demoClick(page, resetViewBtn, paced, 250);
+    await closeSettings(page, paced, 150);
     // Body A sits at world (-80, 0) -> screen fx ~ 0.105, fy = 0.5 after Reset View.
     await demoDragCanvas(page, 0.105, 0.5, 0.24, 0.26, paced, 400);
   });

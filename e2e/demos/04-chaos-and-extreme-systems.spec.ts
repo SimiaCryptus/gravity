@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoSweepSlider,
   installDemoCursor,
   letOrbitRun,
@@ -10,7 +11,7 @@ import {
   showIntroSplash,
   showOutroSplash,
   sliderByLabel,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -77,8 +78,7 @@ test("Episode 4: Chaotic fly-by, pulsar binary, black hole pair, and live tuning
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#sim-canvas")).toBeVisible();
-  await waitForRender(page);
+  await waitForAppReady(page);
 
   await narrator.speakDuring(page, NARRATION.intro, async () => {
     await selectPreset(page, "chaotic", paced, 350);
@@ -89,6 +89,7 @@ test("Episode 4: Chaotic fly-by, pulsar binary, black hole pair, and live tuning
       paced,
       { steps: 14, durationMs: 550, pauseAfterMs: 150 },
     );
+    await closeSettings(page, paced, 150);
   });
 
   await narrator.speakDuring(page, NARRATION.chaoticRun, async () => {
@@ -104,6 +105,7 @@ test("Episode 4: Chaotic fly-by, pulsar binary, black hole pair, and live tuning
 
   await narrator.speakDuring(page, NARRATION.pulsar, async () => {
     await selectPreset(page, "pulsarBinary", paced, 350);
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 200);
     await letOrbitRun(page, paced, 2800, 300);
   });
@@ -115,6 +117,7 @@ test("Episode 4: Chaotic fly-by, pulsar binary, black hole pair, and live tuning
 
   await narrator.speakDuring(page, NARRATION.blackHoles, async () => {
     await selectPreset(page, "blackHolePair", paced, 350);
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 200);
     await letOrbitRun(page, paced, 2600, 300);
   });
@@ -137,6 +140,7 @@ test("Episode 4: Chaotic fly-by, pulsar binary, black hole pair, and live tuning
       paced,
       { steps: 14, durationMs: 600, pauseAfterMs: 150 },
     );
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2200, 250);
   });
   await demo.capture(

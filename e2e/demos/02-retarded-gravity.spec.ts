@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoSetCheckbox,
   demoSweepSlider,
   installDemoCursor,
@@ -11,7 +12,7 @@ import {
   showIntroSplash,
   showOutroSplash,
   sliderByLabel,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -78,8 +79,7 @@ test("Episode 2: Finite light speed, ghost positions, and retarded force vectors
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#sim-canvas")).toBeVisible();
-  await waitForRender(page);
+  await waitForAppReady(page);
 
   await narrator.speakDuring(page, NARRATION.intro, async () => {
     await selectPreset(page, "retardation", paced, 350);
@@ -90,6 +90,7 @@ test("Episode 2: Finite light speed, ghost positions, and retarded force vectors
       paced,
       { steps: 14, durationMs: 550, pauseAfterMs: 150 },
     );
+    await closeSettings(page, paced, 150);
   });
   await expect(page.locator("#controls select.preset-select")).toHaveValue(
     "retardation",
@@ -124,6 +125,7 @@ test("Episode 2: Finite light speed, ghost positions, and retarded force vectors
       paced,
       350,
     );
+    await closeSettings(page, paced, 150);
   });
   await demo.capture(
     page,
@@ -139,6 +141,7 @@ test("Episode 2: Finite light speed, ghost positions, and retarded force vectors
       paced,
       { steps: 18, durationMs: 800, pauseAfterMs: 250 },
     );
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2600, 300);
   });
   await demo.capture(

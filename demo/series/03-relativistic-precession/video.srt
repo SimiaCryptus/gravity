@@ -1,24 +1,24 @@
 1
-00:00:02,615 --> 00:00:10,375
+00:00:02,687 --> 00:00:10,447
 One of general relativity's earliest triumphs was explaining Mercury's orbital precession. Let's load the Mercury-Sun preset.
 
 2
-00:00:10,838 --> 00:00:20,038
+00:00:11,878 --> 00:00:21,078
 Watch the inner planet sweep past perihelion. Each pass shifts the ellipse forward, and the live readout measures precession per orbit in degrees.
 
 3
-00:00:20,872 --> 00:00:31,352
+00:00:22,680 --> 00:00:33,160
 The alpha slider bridges Newton and Einstein. Dialing alpha down to zero removes the velocity-dependent correction so the orbit settles back toward a classical ellipse.
 
 4
-00:00:31,831 --> 00:00:39,831
+00:00:34,289 --> 00:00:42,289
 Now crank alpha all the way to one. The post-Newtonian correction kicks in immediately and rotates the apsides much faster.
 
 5
-00:00:40,652 --> 00:00:48,812
+00:00:46,915 --> 00:00:55,075
 For the full spectacle, switch to Rosette Strong GR, where low light speed and full alpha sculpt glowing flower-petal rosettes.
 
 6
-00:00:50,927 --> 00:01:00,367
+00:01:00,022 --> 00:01:09,462
 With one slider you can watch classical mechanics smoothly deform into relativistic precession. Next, we explore chaos and compact binaries.
 

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoSweepSlider,
   installDemoCursor,
   letOrbitRun,
@@ -10,7 +11,7 @@ import {
   showIntroSplash,
   showOutroSplash,
   sliderByLabel,
-  waitForRender,
+  waitForAppReady,
   type EpisodeContext,
 } from "../fixtures/demoHarness";
 
@@ -77,8 +78,7 @@ test("Episode 3: Mercury-Sun precession, alpha sweep, and strong GR rosette", as
   });
 
   await page.goto(appUrl);
-  await expect(page.locator("#sim-canvas")).toBeVisible();
-  await waitForRender(page);
+  await waitForAppReady(page);
 
   await narrator.speakDuring(page, NARRATION.intro, async () => {
     await selectPreset(page, "mercurySun", paced, 350);
@@ -89,6 +89,7 @@ test("Episode 3: Mercury-Sun precession, alpha sweep, and strong GR rosette", as
       paced,
       { steps: 16, durationMs: 600, pauseAfterMs: 150 },
     );
+    await closeSettings(page, paced, 150);
   });
 
   await narrator.speakDuring(page, NARRATION.mercuryRun, async () => {
@@ -110,6 +111,7 @@ test("Episode 3: Mercury-Sun precession, alpha sweep, and strong GR rosette", as
       paced,
       { steps: 18, durationMs: 700, pauseAfterMs: 200 },
     );
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2200, 250);
   });
 
@@ -121,6 +123,7 @@ test("Episode 3: Mercury-Sun precession, alpha sweep, and strong GR rosette", as
       paced,
       { steps: 18, durationMs: 700, pauseAfterMs: 200 },
     );
+    await closeSettings(page, paced, 150);
     await letOrbitRun(page, paced, 2400, 250);
   });
   await demo.capture(
@@ -131,6 +134,7 @@ test("Episode 3: Mercury-Sun precession, alpha sweep, and strong GR rosette", as
 
   await narrator.speakDuring(page, NARRATION.rosette, async () => {
     await selectPreset(page, "rosette", paced, 350);
+    await closeSettings(page, paced, 150);
     await setPlaying(page, true, paced, 200);
     await letOrbitRun(page, paced, 3400, 350);
   });
