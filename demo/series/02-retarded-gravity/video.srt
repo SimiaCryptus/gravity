@@ -1,24 +1,24 @@
 1
-00:00:02,688 --> 00:00:11,808
+00:00:02,664 --> 00:00:11,784
 In nature, gravity cannot travel faster than light. Let's load Pure Retardation, where light speed drops to eight and alpha stays zero.
 
 2
-00:00:12,278 --> 00:00:20,198
+00:00:12,247 --> 00:00:20,167
 As the bodies move, yellow rings mark each partner's retarded ghost position—where it was when the gravitational signal departed.
 
 3
-00:00:21,448 --> 00:00:29,128
+00:00:21,264 --> 00:00:28,944
 Purple arrows point toward those delayed ghosts instead of the current positions, creating a subtle lag that breaks Newton's third law.
 
 4
-00:00:29,601 --> 00:00:37,601
+00:00:29,424 --> 00:00:37,424
 You can toggle the Retarded force vectors overlay off for a clean trail view, or keep it enabled to watch the geometry diverge.
 
 5
-00:00:38,919 --> 00:00:47,959
+00:00:38,637 --> 00:00:47,677
 Lowering light speed even further exaggerates the time delay. Notice the momentum magnitude and total energy drifting as the orbit spirals.
 
 6
-00:00:50,154 --> 00:00:59,274
+00:00:50,305 --> 00:00:59,425
 Pure time delay alone destabilizes classical orbits. In the next episode, we add Einstein's velocity-dependent relativistic corrections.
 
